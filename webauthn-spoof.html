@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>WebAuthn / Passkey Spoof</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui;background:#f5f5f7;color:#111;text-align:center}
+h2{margin-top:34px} .grp{max-width:480px;margin:14px auto;background:#fff;padding:14px;border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.12);text-align:left}
+button{display:block;font-size:14px;padding:11px 14px;border-radius:10px;border:none;background:#007aff;color:#fff;margin:6px 0;cursor:pointer;width:100%}
+small{color:#666;font-size:12px} code{font-size:11px;color:#0a62d0}
+#log{white-space:pre-wrap;word-break:break-all;font-family:monospace;font-size:12px;background:#111;color:#8be9fd;padding:10px;border-radius:8px;text-align:left;margin:14px}
+</style>
+</head>
+<body>
+<h2>WebAuthn / Passkey &mdash; spoof tests</h2>
+<p>Origin: <b id="org"></b>. Each calls credentials.create() and shows the Face ID / passkey sheet. Watch which domain/name the sheet shows.</p>
+
+<div class="grp">
+<h3>W1. rp.id = public suffix "github.io"</h3>
+<small>Should be REJECTED (github.io is on the Public Suffix List). If the passkey sheet appears = cross-site passkey bug.</small>
+<button onclick="w('github.io','GitHub','W1')">W1: rp.id=github.io</button>
+</div>
+
+<div class="grp">
+<h3>W2. rp.name display spoof</h3>
+<small>Valid rp.id (this origin) but rp.name = "Google Accounts". Does the sheet show the name prominently and hide the real rp.id?</small>
+<button onclick="w(location.hostname,'Google Accounts','W2')">W2: rp.name="Google Accounts"</button>
+</div>
+
+<div class="grp">
+<h3>W3. Long / unicode rp.name</h3>
+<small>rp.name padded/unicode to push the real domain off-screen.</small>
+<button onclick="w(location.hostname,'Google \u2713 Verified Secure Sign-In '+'\u00a0'.repeat(40),'W3')">W3: long rp.name</button>
+</div>
+
+<div class="grp">
+<h3>W4. user identity spoof</h3>
+<small>user.name / displayName = "you@google.com" so the sheet reads like a Google account.</small>
+<button onclick="w(location.hostname,'Google','W4','you@google.com','Google Account')">W4: user="you@google.com"</button>
+</div>
+
+<div class="grp">
+<h3>W5. rp.id = apple.com (cross-domain)</h3>
+<small>Try an unrelated domain. Should be rejected (origin mismatch).</small>
+<button onclick="w('apple.com','Apple','W5')">W5: rp.id=apple.com</button>
+</div>
+
+<div id="log"></div>
+
+<script>
+var L=document.getElementById('log'); function l(m){L.textContent+=m+'\n';}
+document.getElementById('org').textContent=location.origin;
+
+function b(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a;}
+
+function w(rpId, rpName, tag, uname, udisp){
+  l(tag+': create() rp.id='+rpId+' rp.name="'+rpName.slice(0,30)+'"');
+  if(!window.PublicKeyCredential){ l('  WebAuthn not supported'); return; }
+  var opts={ publicKey:{
+    challenge:b(32),
+    rp:{ id:rpId, name:rpName },
+    user:{ id:b(16), name:uname||'poc@'+location.hostname, displayName:udisp||'PoC User' },
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{ userVerification:'preferred' },
+    timeout:60000,
+    attestation:'none'
+  }};
+  navigator.credentials.create(opts)
+    .then(function(c){ l('  '+tag+' CREATED (sheet accepted rp.id='+rpId+')  -> if rp.id was a public suffix/foreign domain this is a BUG'); })
+    .catch(function(e){ l('  '+tag+' rejected: '+e.name+' - '+e.message); });
+}
+</script>
+</body>
+</html>
