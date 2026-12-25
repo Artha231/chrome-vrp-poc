@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>HTTP Basic Auth Origin Spoof</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui;background:#f5f5f7;color:#111;text-align:center}
+h2{margin-top:34px} .grp{max-width:480px;margin:14px auto;background:#fff;padding:14px;border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.12);text-align:left}
+button{display:block;font-size:14px;padding:11px 14px;border-radius:10px;border:none;background:#007aff;color:#fff;margin:6px 0;cursor:pointer;width:100%}
+small{color:#666;font-size:12px} code{font-size:11px;color:#0a62d0;word-break:break-all}
+#log{white-space:pre-wrap;word-break:break-all;font-family:monospace;font-size:12px;background:#111;color:#8be9fd;padding:10px;border-radius:8px;text-align:left;margin:14px}
+</style>
+</head>
+<body>
+<h2>HTTP Basic Auth &mdash; origin attribution</h2>
+<p>Each triggers a native login dialog from a 401 response. Which origin does the dialog name?</p>
+
+<div class="grp">
+<h3>A1. Top-level 401 (baseline)</h3>
+<small>Navigate top to a 401 endpoint. Dialog should name that endpoint's origin.</small>
+<button onclick="a1()">A1: top-level 401 (httpbin)</button>
+</div>
+
+<div class="grp">
+<h3>A2. Cross-origin IFRAME 401</h3>
+<small>A cross-origin iframe returns 401. Does the login dialog name the iframe origin or THIS top origin?</small>
+<button onclick="a2()">A2: iframe 401 (cross-origin)</button>
+</div>
+
+<div class="grp">
+<h3>A3. Subresource (img/fetch) 401</h3>
+<small>A cross-origin image/fetch that 401s. Does a credential dialog appear, and whose origin?</small>
+<button onclick="a3()">A3: &lt;img&gt; subresource 401</button>
+<button onclick="a3b()">A3b: fetch() 401 (credentials)</button>
+</div>
+
+<div class="grp">
+<h3>A4. 401 via long-URL host</h3>
+<small>Trusted-leading long URL to a 401 endpoint; see if the dialog's origin truncates to the trusted head.</small>
+<button onclick="a4()">A4: long-URL 401</button>
+</div>
+
+<div id="log"></div>
+<div id="frames"></div>
+
+<script>
+var L=document.getElementById('log'); function l(m){L.textContent+=m+'\n';}
+// Public endpoints that return 401 WWW-Authenticate: Basic
+var B401='https://httpbin.org/basic-auth/user/passwd';
+var S401='https://httpstat.us/401';
+
+function a1(){ l('A1 top-level 401'); location.href=B401; }
+
+function a2(){
+  l('A2 cross-origin iframe 401 -> watch dialog origin');
+  var f=document.createElement('iframe');
+  f.src=B401; f.style.cssText='width:1px;height:1px;opacity:0;position:absolute';
+  document.getElementById('frames').appendChild(f);
+}
+
+function a3(){
+  l('A3 img subresource 401');
+  var img=new Image();
+  img.onload=function(){l('  img loaded');}; img.onerror=function(){l('  img err (no dialog expected for img)');};
+  img.src=B401+'?img='+Date.now();
+}
+function a3b(){
+  l('A3b fetch 401 with credentials');
+  fetch(B401,{credentials:'include'})
+    .then(function(r){ l('  fetch status '+r.status+' (no dialog = good)'); })
+    .catch(function(e){ l('  fetch err '+e.message); });
+}
+
+function a4(){
+  var longHost='https://httpbin.org/basic-auth/user/passwd?'+'google.com/'.repeat(80)+'a'.repeat(1200);
+  l('A4 long-URL 401 ('+longHost.length+' chars)');
+  location.href=longHost;
+}
+</script>
+</body>
+</html>
