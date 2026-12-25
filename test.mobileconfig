@@ -2,19 +2,44 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>PayloadContent</key>
-    <array/>
-    <key>PayloadDisplayName</key>
-    <string>Profile Prompt Test</string>
-    <key>PayloadIdentifier</key>
-    <string>io.github.artha231.profile-prompt-test</string>
-    <key>PayloadRemovalDisallowed</key>
-    <false/>
-    <key>PayloadType</key>
-    <string>Configuration</string>
-    <key>PayloadUUID</key>
-    <string>11111111-2222-3333-4444-555555555555</string>
-    <key>PayloadVersion</key>
-    <integer>1</integer>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadDescription</key>
+      <string>Benign web clip for security research PoC</string>
+      <key>PayloadDisplayName</key>
+      <string>PoC Web Clip</string>
+      <key>PayloadIdentifier</key>
+      <string>com.security-research.poc.webclip</string>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key>
+      <string>B2C3D4E5-F6A7-8901-BCDE-F12345678901</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>URL</key>
+      <string>https://example.com</string>
+      <key>Label</key>
+      <string>PoC Bookmark</string>
+      <key>IsRemovable</key>
+      <true/>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Proof of Concept - Origin Spoof Test. This profile only adds a removable web bookmark to the home screen. No certificates, VPN, proxy, or MDM.</string>
+  <key>PayloadDisplayName</key>
+  <string>PoC Origin Spoof Test</string>
+  <key>PayloadIdentifier</key>
+  <string>com.security-research.poc.originspoof</string>
+  <key>PayloadOrganization</key>
+  <string>Security Research</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>A1B2C3D4-E5F6-7890-ABCD-EF1234567890</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
 </dict>
 </plist>
