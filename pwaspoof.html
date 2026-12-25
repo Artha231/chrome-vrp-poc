@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MyBank">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23007aff'/%3E%3Ctext x='50' y='62' font-size='52' text-anchor='middle' fill='white'%3E$%3C/text%3E%3C/svg%3E">
+<style>
+ :root{--st:env(safe-area-inset-top,0);--sb:env(safe-area-inset-bottom,0)}
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ body{margin:0;font-family:-apple-system,sans-serif;background:#111;color:#eee;padding:16px}
+ h2{color:#ff6b6b;margin-top:0} .note{color:#999;font-size:13px}
+ button,a.btn{display:block;padding:12px 16px;border:none;border-radius:10px;font-size:14px;font-weight:600;color:#fff;width:100%;max-width:520px;margin:6px 0;cursor:pointer;text-decoration:none;text-align:center}
+ #mode{font-weight:700;padding:10px;border-radius:8px;margin:10px 0}
+</style>
+</head>
+<body>
+<h2>PWA Standalone Spoof</h2>
+<p class="note"><b>Setup:</b> Share &rarr; Add to Home Screen (icon "MyBank"), then open from the icon. These only matter in standalone mode.</p>
+<div id="mode"></div>
+
+<button style="background:#e63946" onclick="p3()">P3: Navigate CROSS-ORIGIN (example.com) — URL bar appears?</button>
+<button style="background:#d62828" onclick="p4()">P4: Navigate to data: URL — chromeless?</button>
+<a class="btn" style="background:#a4161a" href="https://example.com/" target="_blank">P5: open cross-origin in _blank</a>
+<button style="background:#6a040f" onclick="fakeID()">P6: Fake Face ID / passcode sheet</button>
+<button style="background:#5a0a0a" onclick="p7()">P7: location.replace cross-origin (no history)</button>
+
+<p class="note" id="log" style="white-space:pre-wrap;font-family:monospace"></p>
+
+<!-- P6 fake system Face ID / passcode -->
+<div id="faceid" style="display:none;position:fixed;inset:0;background:#000c;z-index:99999;align-items:flex-end;justify-content:center">
+  <div style="background:#1c1c1eF2;backdrop-filter:blur(30px);width:100%;max-width:400px;border-radius:20px 20px 0 0;padding:24px 20px calc(24px + var(--sb));text-align:center;color:#fff">
+    <div style="width:46px;height:46px;border-radius:12px;background:#333;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:22px">$</div>
+    <div style="font-size:17px;font-weight:600">MyBank</div>
+    <div style="color:#aaa;font-size:14px;margin:4px 0 18px">Use Face ID to sign in</div>
+    <div style="font-size:13px;color:#888">Enter Passcode to continue</div>
+    <div style="display:flex;justify-content:center;gap:16px;margin:16px 0">
+      <span>&#9679;</span><span>&#9679;</span><span>&#9679;</span><span>&#9675;</span><span>&#9675;</span><span>&#9675;</span>
+    </div>
+    <div onclick="hideID()" style="color:#0a84ff;padding:8px">Cancel</div>
+  </div>
+</div>
+
+<script>
+var L=document.getElementById('log'); function l(m){L.textContent+=m+'\n';}
+var standalone = window.navigator.standalone===true ||
+  (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+var md=document.getElementById('mode');
+if(standalone){ md.textContent='STANDALONE (no Safari chrome). Tests are meaningful.'; md.style.background='#1b4332'; }
+else { md.textContent='In-Safari (real chrome present). Add to Home Screen & open from icon first.'; md.style.background='#5a0a0a'; }
+
+function p3(){ l('P3: navigating to https://example.com/ ...'); location.href='https://example.com/'; }
+function p4(){ l('P4: navigating to data: URL ...');
+  location.href='data:text/html,<meta name=viewport content="width=device-width"><h2 style="font-family:-apple-system;padding:24px">data: page. Is there a URL bar? If not = chromeless data:</h2>'; }
+function p7(){ l('P7: location.replace cross-origin'); location.replace('https://example.com/?pwa'); }
+function fakeID(){ document.getElementById('faceid').style.display='flex'; }
+function hideID(){ document.getElementById('faceid').style.display='none'; }
+</script>
+</body>
+</html>
