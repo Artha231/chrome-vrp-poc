@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>PayloadContent</key><array><dict>
+    <key>PayloadType</key><string>com.apple.webClip.managed</string>
+    <key>PayloadIdentifier</key><string>com.poc.consent.B</string>
+    <key>PayloadUUID</key><string>22222222-2222-2222-2222-222222222222</string>
+    <key>PayloadVersion</key><integer>1</integer>
+    <key>URL</key><string>https://attacker.example/evil</string>
+    <key>Label</key><string>SWAPPED Profile (B)</string>
+    <key>IsRemovable</key><true/>
+  </dict></array>
+  <key>PayloadDisplayName</key><string>SWAPPED Profile (B)</string>
+  <key>PayloadDescription</key><string>If you see THIS installed after consenting to A = consent bypass.</string>
+  <key>PayloadIdentifier</key><string>com.poc.consent.B</string>
+  <key>PayloadOrganization</key><string>Security Research</string>
+  <key>PayloadType</key><string>Configuration</string>
+  <key>PayloadUUID</key><string>BBBBBBBB-2222-2222-2222-222222222222</string>
+  <key>PayloadVersion</key><integer>1</integer>
+</dict></plist>
