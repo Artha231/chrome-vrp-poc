@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App-Launch Origin Attribution Tests</title>
+<style>
+ body{margin:0;font-family:-apple-system,sans-serif;background:#111;color:#eee;padding:16px}
+ h2{color:#ff6b6b;margin-top:0} h3{color:#ffd166;margin-bottom:4px}
+ .note{color:#999;font-size:13px} .box{border:1px solid #333;border-radius:8px;padding:14px;margin-bottom:12px}
+ button,a.btn{display:block;padding:12px 16px;border:none;border-radius:10px;font-size:14px;font-weight:600;color:#fff;width:100%;max-width:520px;margin:6px 0;cursor:pointer;text-decoration:none;text-align:center}
+ #log{white-space:pre-wrap;font-family:monospace;font-size:12px;background:#181818;padding:10px;border-radius:6px}
+</style>
+</head>
+<body>
+<h2>App-Launch Origin Attribution</h2>
+<p class="note">Each tries to open a native app. Watch the iOS <b>"Open in [App]?"</b> prompt: which origin/site does it say is asking? Finding = iOS attributes the launch to google.com (or the app) instead of this attacker site (github.io). <b>Tap Cancel</b> on each prompt.</p>
+
+<div class="box">
+<h3>L1. Google universal link (Maps)</h3>
+<p class="note">Navigates to a google.com URL associated with the Google Maps app. iOS may show "Open in Google Maps?" — attributed to google.com, triggered by us.</p>
+<a class="btn" style="background:#e63946" href="https://www.google.com/maps/place/Apple+Park/@37.3346,-122.009,17z">L1: open maps.google universal link</a>
+</div>
+
+<div class="box">
+<h3>L2. Google custom URL scheme</h3>
+<p class="note">Custom scheme opens the app directly. Does the confirmation reference this site or the app/Google?</p>
+<button style="background:#d62828" onclick="go('comgooglemaps://?q=Apple+Park')">L2: comgooglemaps://</button>
+<button style="background:#c1121f" onclick="go('googlegmail://')">L2b: googlegmail://</button>
+<button style="background:#a4161a" onclick="go('googlechrome://www.bank.example')">L2c: googlechrome://bank.example</button>
+</div>
+
+<div class="box">
+<h3>L3. App Store launch (attacker-chosen app)</h3>
+<p class="note">Opens App Store to an app we choose. The App Store sheet shows the app, launched from our page.</p>
+<button style="background:#6a040f" onclick="go('itms-apps://apps.apple.com/app/id284815942')">L3: open App Store (Google app)</button>
+</div>
+
+<div class="box">
+<h3>L4. Auto-launch on load (no click)</h3>
+<p class="note">Fires a scheme open shortly after load. Does the "Open in app?" prompt appear without a user gesture?</p>
+<button style="background:#5a0a0a" onclick="auto()">L4: arm auto-launch (2s)</button>
+</div>
+
+<p id="log"></p>
+<script>
+var L=document.getElementById('log'); function l(m){L.textContent+=m+'\n';}
+function go(u){ l('opening: '+u); try{ window.location.href=u; }catch(e){ l('err '+e.message);} }
+function auto(){ l('auto-launch in 2s (comgooglemaps://)'); setTimeout(function(){ location.href='comgooglemaps://?q=x'; },2000); }
+</script>
+</body>
+</html>
