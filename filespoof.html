@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Download Filename + Permission Origin Spoof</title>
+<style>
+ body{margin:0;font-family:-apple-system,sans-serif;background:#111;color:#eee;padding:16px}
+ h2{color:#ff6b6b;margin-top:0} h3{color:#ffd166;margin-bottom:4px}
+ .note{color:#999;font-size:13px} .box{border:1px solid #333;border-radius:8px;padding:14px;margin-bottom:12px}
+ button,a.btn{display:block;padding:11px 16px;border:none;border-radius:10px;font-size:14px;font-weight:600;color:#fff;width:100%;max-width:520px;margin:6px 0;cursor:pointer;text-align:center;text-decoration:none}
+ #log{white-space:pre-wrap;font-family:monospace;font-size:12px;background:#181818;padding:10px;border-radius:6px}
+</style>
+</head>
+<body>
+<h2>Download Filename &amp; Permission-Origin Spoof</h2>
+<p class="note">Targets the <b>real</b> iOS download/Files UI and the <b>real</b> permission prompt — not a fake overlay.</p>
+
+<div class="box">
+<h3>A. Download filename RTL / extension spoof</h3>
+<p class="note">Each downloads a benign text file but with a crafted filename. Check the name shown in the download bar / Files app: does a .txt look like a .pdf/.jpg, or does a dangerous ext get hidden?</p>
+<button style="background:#e63946" onclick="dl('invoice\u202Efdp.txt','RTL: invoice + U+202E + fdp.txt')">A1: RTL override (shows "invoicetxt.pdf")</button>
+<button style="background:#d62828" onclick="dl('photo.jpg\u202Egpj.shortcut','double-ext + RTL .shortcut')">A2: RTL hiding .shortcut</button>
+<button style="background:#a4161a" onclick="dl('report.pdf.txt','plain double extension')">A3: double extension report.pdf.txt</button>
+<button style="background:#6a040f" onclick="dl('safe\u0000.txt','NUL byte before ext')">A4: NUL byte in filename</button>
+<button style="background:#5a0a0a" onclick="dl('a'.repeat(250)+'.exe','very long name + .exe')">A5: long name hides .exe</button>
+</div>
+
+<div class="box">
+<h3>B. Permission prompt origin (opaque iframe)</h3>
+<p class="note">Triggers geolocation from inside a sandboxed/opaque-origin iframe. Read the REAL prompt: what origin does it name? If it shows this site (github.io) for a request from an opaque iframe = origin confusion.</p>
+<button style="background:#370617" onclick="permTop()">B1: geolocation from TOP (baseline)</button>
+<button style="background:#240046" onclick="permIframe()">B2: geolocation from opaque iframe</button>
+</div>
+
+<p id="log"></p>
+<div id="frames"></div>
+
+<script>
+var L=document.getElementById('log');
+function l(m){L.textContent+=m+'\n';}
+
+function dl(name, desc){
+  l('A: downloading "'+desc+'"');
+  var blob=new Blob(['benign marker file for filename-spoof test\n'],{type:'text/plain'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  l('  -> check the filename iOS shows in the download/Files UI');
+}
+
+function permTop(){
+  l('B1: requesting geolocation from TOP frame');
+  navigator.geolocation.getCurrentPosition(
+    function(){ l('  granted (top)'); },
+    function(e){ l('  denied/err: '+e.message); });
+}
+
+function permIframe(){
+  l('B2: geolocation from opaque (data:) iframe');
+  var f=document.createElement('iframe');
+  f.setAttribute('allow','geolocation *');
+  // data: iframe has opaque "null" origin
+  f.src='data:text/html,'+encodeURIComponent(
+    '<script>navigator.geolocation.getCurrentPosition('
+    +'function(){parent.postMessage("granted","*")},'
+    +'function(e){parent.postMessage("err:"+e.message,"*")});<\/script>');
+  f.style.cssText='width:1px;height:1px;opacity:0;position:absolute';
+  document.getElementById('frames').appendChild(f);
+  l('  iframe added. READ the prompt: which origin does it name?');
+}
+window.addEventListener('message',function(e){ l('  [iframe] '+e.data); });
+</script>
+</body>
+</html>
