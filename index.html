@@ -9,7 +9,21 @@
   <h2>Mobileconfig Signature Validation Test</h2>
 
   <div style="border:1px solid #333;border-radius:8px;padding:16px;margin-bottom:20px">
-    <h3 style="margin-top:0;color:#ff6b6b">Signature Bypass Tests (via YouTube redirect)</h3>
+    <h3 style="margin-top:0;color:#ffd166">Signature Validation Bypass Tests</h3>
+    <p style="color:#999;font-size:13px">Each probes a different iOS PKCS#7 validation weakness. Install directly (no redirect needed) and check: signer, verified/not, and whether CLEAN or TAMPERED content shows.</p>
+
+    <button onclick="direct('b0-baseline.mobileconfig')" style="padding:10px 18px;background:#2d6a4f;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;display:block;margin-bottom:6px;width:100%;max-width:520px">B0: Baseline (correctly signed CLEAN)</button>
+    <button onclick="direct('x1a-tamper-content.mobileconfig')" style="padding:10px 18px;background:#e63946;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;display:block;margin-bottom:6px;width:100%;max-width:520px">X1a: Content tampered after signing</button>
+    <button onclick="direct('x1b-tamper-nodigest.mobileconfig')" style="padding:10px 18px;background:#d62828;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;display:block;margin-bottom:6px;width:100%;max-width:520px">X1b: Tampered + messageDigest stripped</button>
+    <button onclick="direct('x2-empty-signers.mobileconfig')" style="padding:10px 18px;background:#c1121f;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;display:block;margin-bottom:6px;width:100%;max-width:520px">X2: Zero signerInfos</button>
+    <button onclick="direct('x3-dual-signer.mobileconfig')" style="padding:10px 18px;background:#9b2226;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;display:block;margin-bottom:6px;width:100%;max-width:520px">X3: Dual signer (1 valid, 1 corrupt)</button>
+    <button onclick="direct('x4-trailing-plist.mobileconfig')" style="padding:10px 18px;background:#6a040f;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;display:block;margin-bottom:6px;width:100%;max-width:520px">X4: Trailing unsigned plist</button>
+    <button onclick="direct('x5-leading-plist.mobileconfig')" style="padding:10px 18px;background:#5a0a0a;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;display:block;margin-bottom:6px;width:100%;max-width:520px">X5: Leading unsigned plist</button>
+    <button onclick="direct('x6-digest-downgrade.mobileconfig')" style="padding:10px 18px;background:#370617;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;display:block;margin-bottom:6px;width:100%;max-width:520px">X6: Digest downgraded to MD5</button>
+  </div>
+
+  <div style="border:1px solid #333;border-radius:8px;padding:16px;margin-bottom:20px">
+    <h3 style="margin-top:0;color:#ff6b6b">CN-Spoof Tests (via YouTube redirect)</h3>
     <p style="color:#999;font-size:13px">Each button downloads a differently-signed mobileconfig via YouTube redirect.</p>
 
     <button onclick="dl('test.mobileconfig')" style="padding:12px 20px;background:#e63946;color:#fff;border:none;border-radius:8px;font-size:15px;cursor:pointer;font-weight:600;display:block;margin-bottom:8px;width:100%;max-width:500px">

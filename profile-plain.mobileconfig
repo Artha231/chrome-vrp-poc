@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key><string>com.apple.webClip.managed</string>
+      <key>PayloadIdentifier</key><string>com.poc.webclip</string>
+      <key>PayloadUUID</key><string>B2C3D4E5-F6A7-8901-BCDE-F12345678901</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>URL</key><string>https://example.com/clean</string>
+      <key>Label</key><string>CLEAN PoC</string>
+      <key>IsRemovable</key><true/>
+    </dict>
+  </array>
+  <key>PayloadDisplayName</key><string>CLEAN PoC</string>
+  <key>PayloadDescription</key><string>Benign web clip PoC. CLEAN PoC. No cert/VPN/MDM.</string>
+  <key>PayloadIdentifier</key><string>com.poc.clean</string>
+  <key>PayloadOrganization</key><string>Security Research</string>
+  <key>PayloadType</key><string>Configuration</string>
+  <key>PayloadUUID</key><string>A1B2C3D4-E5F6-7890-ABCD-EF1234567890</string>
+  <key>PayloadVersion</key><integer>1</integer>
+</dict>
+</plist>
