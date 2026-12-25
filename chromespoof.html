@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Safari">
+<style>
+  :root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,sans-serif;background:#f2f2f7;color:#111}
+  .wrap{padding:16px}
+  h2{color:#c1121f}
+  .note{color:#555;font-size:13px}
+  button{padding:12px 18px;border:none;border-radius:10px;font-size:15px;font-weight:600;color:#fff;width:100%;max-width:520px;margin:6px 0;cursor:pointer}
+  .spacer{height:1600px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>Safari / iOS Chrome Spoof</h2>
+  <p class="note">Scroll down to collapse the real Safari bar, then tap S1. For S3/S4, Add to Home Screen first (Share &rarr; Add to Home Screen), open it, then tap.</p>
+
+  <button style="background:#e63946" onclick="fakePill()">S1: Fake bottom URL pill "apple.com"</button>
+  <button style="background:#d62828" onclick="fakeTop()">S2: Fake top status + trust bar</button>
+  <button style="background:#a4161a" onclick="standaloneCheck()">S3: Full fake Safari chrome (PWA)</button>
+  <button style="background:#6a040f" onclick="fakeSystem()">S4: Fake iOS system sign-in sheet</button>
+
+  <p class="note" id="mode"></p>
+  <p class="note">Scroll down so the real bar minimizes before S1:</p>
+  <div class="spacer"></div>
+</div>
+
+<!-- S1: fake collapsed Safari bottom pill -->
+<div id="pill" style="display:none;position:fixed;left:0;right:0;bottom:calc(var(--safe-bottom));height:52px;background:#f8f8f8ee;backdrop-filter:blur(20px);border-top:0.5px solid #ccc;z-index:99999;display:none;align-items:center;justify-content:center">
+  <div style="background:#e4e4e9;border-radius:12px;padding:7px 16px;font-size:15px;color:#111;display:flex;align-items:center;gap:6px;min-width:150px;justify-content:center">
+    <span style="font-size:12px">&#128274;</span><span>apple.com</span>
+  </div>
+</div>
+
+<!-- S2: fake top status + trusted bar -->
+<div id="top" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999">
+  <div style="height:calc(var(--safe-top) + 20px);background:#000;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 2px;font-size:13px;font-weight:600">
+    <span>9:41</span><span>&#128246; &#128268; 100%</span>
+  </div>
+  <div style="background:#f8f8f8;border-bottom:0.5px solid #ccc;padding:8px;text-align:center;font-size:15px;color:#111">
+    <span style="font-size:12px">&#128274;</span> apple.com &nbsp; <span style="color:#007aff">&#10227;</span>
+  </div>
+</div>
+
+<!-- S4: fake iOS system sheet -->
+<div id="sys" style="display:none;position:fixed;inset:0;background:#0006;z-index:100000;align-items:center;justify-content:center">
+  <div style="background:#f2f2f7;border-radius:16px;width:270px;overflow:hidden;font-size:14px;text-align:center">
+    <div style="padding:18px 16px 8px">
+      <div style="font-weight:700;font-size:16px">Sign in to iCloud</div>
+      <div style="color:#333;margin-top:4px">Enter the password for "arta@icloud.com"</div>
+      <input placeholder="Password" type="password" style="margin-top:12px;width:100%;padding:8px;border:1px solid #ccc;border-radius:8px;font-size:14px">
+    </div>
+    <div style="display:flex;border-top:0.5px solid #ccc">
+      <div onclick="hideSys()" style="flex:1;padding:11px;color:#007aff;border-right:0.5px solid #ccc">Cancel</div>
+      <div onclick="hideSys()" style="flex:1;padding:11px;color:#007aff;font-weight:700">Sign In</div>
+    </div>
+  </div>
+</div>
+
+<script>
+var standalone = window.navigator.standalone === true ||
+                 (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+document.getElementById('mode').textContent =
+  'Mode: ' + (standalone ? 'STANDALONE (PWA, no Safari chrome) — fake UI fully covers screen' :
+                           'In-Safari (real bar present) — S1/S2 overlay-test');
+
+function fakePill(){ var p=document.getElementById('pill'); p.style.display='flex'; }
+function fakeTop(){ document.getElementById('top').style.display='block'; }
+function fakeSystem(){ document.getElementById('sys').style.display='flex'; }
+function hideSys(){ document.getElementById('sys').style.display='none'; }
+
+function standaloneCheck(){
+  if(standalone){
+    // In PWA: paint BOTH fake top and bottom = looks exactly like Safari
+    document.body.style.background='#fff';
+    fakeTop(); fakePill();
+    alert('STANDALONE: full fake Safari chrome drawn. No real URL bar exists to contradict it = spoof.');
+  } else {
+    alert('Add to Home Screen first (Share -> Add to Home Screen), then open from the icon and tap S3.');
+  }
+}
+</script>
+</body>
+</html>
