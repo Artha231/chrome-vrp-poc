@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>PWA race lab</title>
+<link rel="manifest" href="m1.json">
+<style>body{font:16px system-ui;max-width:680px;margin:1.5rem auto;padding:0 1rem}button{font:inherit;display:block;padding:.7rem 1rem;margin:.4rem 0}pre{background:#f3f3f3;color:#111;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>PWA race lab</h1>
+<p>Halaman uji riset. Tidak ada data yang dikirim ke server. Lihat address bar dan dialognya, screenshot, lalu <b>batalkan</b>.</p>
+<p>Status: <b id="st">menunggu, jangan klik dulu</b></p>
+<div id="main">
+<button data-d="0">A. Dialog, lalu pindah ke Google (0 ms)</button>
+<button data-d="300">B. Dialog, lalu pindah ke Google (300 ms)</button>
+<button data-d="1500">C. Dialog, lalu pindah ke Google (1500 ms)</button>
+<button id="pre">D. Pindah ke Google dulu, dialog menyusul</button>
+<button id="open">E. Dialog + window.open Google</button>
+<button id="pop">F. window.open halaman lab, lalu dialihkan ke Google</button>
+</div>
+<div id="child" hidden><button id="cgo">Buka dialog install (tab ini akan dialihkan)</button></div>
+<pre id="out"></pre>
+<script>
+const $=i=>document.getElementById(i),log=s=>{$('out').textContent+=s+'\n\n'},T='https://www.google.com/';
+const child=location.search==='?child'&&!!window.opener;let ev=null,win=null;
+if(child){$('main').hidden=true;$('child').hidden=false}
+log(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('st').textContent='siap'});
+addEventListener('appinstalled',()=>log('Terpasang. Hapus lagi setelah tes.'));
+function show(){if(!ev){log('Belum siap. Tunggu status "siap" atau muat ulang.');return false}
+  const e=ev;ev=null;e.prompt().catch(x=>log('prompt: '+x.name+': '+x.message));e.userChoice.then(c=>log('Pilihan: '+c.outcome));return true}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(show())setTimeout(()=>{location.href=T},+b.dataset.d)});
+$('pre').onclick=()=>{if(!ev)return show();location.href=T;show()};
+$('open').onclick=()=>{if(show())setTimeout(()=>{if(!window.open(T,'_blank'))log('window.open diblokir')},0)};
+$('pop').onclick=()=>{win=window.open('race.html?child','_blank');if(!win)log('window.open diblokir')};
+$('cgo').onclick=()=>{if(show())opener.postMessage('prompted',location.origin)};
+addEventListener('message',e=>{if(e.origin===location.origin&&e.source===win&&e.data==='prompted')win.location=T});
+</script></html>
