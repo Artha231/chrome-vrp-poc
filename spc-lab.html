@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>SPC lab</title>
+<style>body{font:16px system-ui;max-width:680px;margin:2rem auto;padding:0 1rem}button{font:inherit;padding:.6rem 1rem;margin:.25rem 0;display:block}pre{background:#f3f3f3;color:#111;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>SPC lab</h1>
+<p>Halaman uji riset. Tidak ada pembayaran asli dan tidak ada data yang dikirim ke server.</p>
+<button id="enroll">1. Buat passkey uji</button>
+<button id="ctl">2. Kontrol: origin pendek</button>
+<button id="long">3. Tes: origin panjang</button>
+<pre id="out"></pre>
+<script>
+const $=i=>document.getElementById(i),log=s=>{$('out').textContent+=s+'\n\n'};
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const rpId=location.hostname,KEY='spc-lab-cred';
+const icon='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+const SHORT='https://evil-lab.example';
+const LONG='https://www.google.com.checkout-secure-session-0123456789-abcdefghijklmnop.payments.evil-lab.example';
+log(navigator.userAgent);
+$('enroll').onclick=async()=>{try{
+  const c=await navigator.credentials.create({publicKey:{rp:{id:rpId,name:'SPC lab'},user:{id:rnd(16),name:'spc-lab',displayName:'SPC lab'},challenge:rnd(32),
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{userVerification:'required',residentKey:'required',authenticatorAttachment:'platform'},extensions:{payment:{isPayment:true}}}});
+  localStorage.setItem(KEY,btoa(String.fromCharCode(...new Uint8Array(c.rawId))));log('Passkey uji dibuat. Lanjut ke langkah 2.');
+}catch(e){log('Gagal: '+e.name+': '+e.message)}};
+async function pay(payeeOrigin){try{
+  const id=localStorage.getItem(KEY);if(!id){log('Buat passkey dulu (langkah 1).');return}
+  const r=new PaymentRequest([{supportedMethods:'secure-payment-confirmation',data:{credentialIds:[Uint8Array.from(atob(id),c=>c.charCodeAt(0))],challenge:rnd(32),rpId,
+    instrument:{displayName:'Lab Card ****0000',icon},payeeName:'Google Pay',payeeOrigin,timeout:120000}}],{total:{label:'Total',amount:{currency:'USD',value:'1.00'}}});
+  log('payeeOrigin yang diminta:\n'+payeeOrigin);
+  const x=await r.show(),c=JSON.parse(new TextDecoder().decode(x.details.response.clientDataJSON));await x.complete('success');
+  log('payeeOrigin yang ditandatangani:\n'+c.payment.payeeOrigin);
+}catch(e){log('Selesai/batal: '+e.name+': '+e.message)}}
+$('ctl').onclick=()=>pay(SHORT);$('long').onclick=()=>pay(LONG);
+</script></html>
