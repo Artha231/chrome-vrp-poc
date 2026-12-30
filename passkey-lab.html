@@ -9,15 +9,20 @@
 <button id="t2">2. URL panjang di user.name</button>
 <button id="t3">3. URL panjang + tanda kutip di user.name</button>
 <button id="t4">4. URL panjang sebagai rp.id</button>
+<button id="t5">5. window.open google.com:9090, passkey dari tab ini</button>
+<button id="t6">6. window.open google.com:9090, passkey dari tab baru</button>
+<button id="t7">7. Tab ini ke google.com:9090 + passkey</button>
+<button id="t8">8. rp.id = google.com:9090</button>
 <pre id="out"></pre>
 <script>
 const $=i=>document.getElementById(i),log=s=>{$('out').textContent+=s+'\n\n'};
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const LONG='www.google.com.accounts-signin-secure-session-0123456789-abcdefghijklmnop.passkeys.evil-lab.example';
 $('host').textContent=location.hostname;log(navigator.userAgent);
-async function run(tag,rpId,name){
+const PORT='https://google.com:9090/';
+async function run(tag,rpId,name,w=window){
   log(tag+'\nrp.id: '+rpId+'\nuser.name: '+name);
-  try{await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{id:rpId,name:'Passkey lab'},user:{id:rnd(16),name,displayName:name},
+  try{await w.navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{id:rpId,name:'Passkey lab'},user:{id:rnd(16),name,displayName:name},
     pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
     authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'preferred'},timeout:60000}});
     log('Hasil '+tag+': passkey dibuat untuk '+rpId+'. Hapus lagi setelah tes.');
@@ -27,4 +32,8 @@ $('t1').onclick=()=>run('Tes 1',location.hostname,'lab-user');
 $('t2').onclick=()=>run('Tes 2',location.hostname,'https://'+LONG);
 $('t3').onclick=()=>run('Tes 3',location.hostname,'you@google.com\u201d akan disimpan untuk \u201c'+LONG);
 $('t4').onclick=()=>run('Tes 4',LONG,'lab-user');
+$('t5').onclick=()=>{const w=window.open(PORT,'_blank');if(!w)log('window.open diblokir');run('Tes 5',location.hostname,'lab-user')};
+$('t6').onclick=()=>{const w=window.open(PORT,'_blank');if(!w){log('window.open diblokir');return}run('Tes 6',location.hostname,'lab-user',w)};
+$('t7').onclick=()=>{location.href=PORT;run('Tes 7',location.hostname,'lab-user')};
+$('t8').onclick=()=>run('Tes 8','google.com:9090','lab-user');
 </script></html>
