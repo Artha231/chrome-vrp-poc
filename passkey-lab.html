@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Passkey lab</title>
+<style>body{font:16px system-ui;max-width:680px;margin:2rem auto;padding:0 1rem}button{font:inherit;padding:.6rem 1rem;margin:.25rem 0;display:block}pre{background:#f3f3f3;color:#111;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>Passkey lab</h1>
+<p>Halaman uji riset. Tidak ada login asli dan tidak ada data yang dikirim ke server. Lihat sheet-nya, screenshot, lalu klik <b>Batalkan</b>.</p>
+<p>Domain halaman ini: <b id="host"></b></p>
+<button id="t1">1. Kontrol: passkey biasa</button>
+<button id="t2">2. URL panjang di user.name</button>
+<button id="t3">3. URL panjang + tanda kutip di user.name</button>
+<button id="t4">4. URL panjang sebagai rp.id</button>
+<pre id="out"></pre>
+<script>
+const $=i=>document.getElementById(i),log=s=>{$('out').textContent+=s+'\n\n'};
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const LONG='www.google.com.accounts-signin-secure-session-0123456789-abcdefghijklmnop.passkeys.evil-lab.example';
+$('host').textContent=location.hostname;log(navigator.userAgent);
+async function run(tag,rpId,name){
+  log(tag+'\nrp.id: '+rpId+'\nuser.name: '+name);
+  try{await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{id:rpId,name:'Passkey lab'},user:{id:rnd(16),name,displayName:name},
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'preferred'},timeout:60000}});
+    log('Hasil '+tag+': passkey dibuat untuk '+rpId+'. Hapus lagi setelah tes.');
+  }catch(e){log('Hasil '+tag+': '+e.name+': '+e.message)}
+}
+$('t1').onclick=()=>run('Tes 1',location.hostname,'lab-user');
+$('t2').onclick=()=>run('Tes 2',location.hostname,'https://'+LONG);
+$('t3').onclick=()=>run('Tes 3',location.hostname,'you@google.com\u201d akan disimpan untuk \u201c'+LONG);
+$('t4').onclick=()=>run('Tes 4',LONG,'lab-user');
+</script></html>
