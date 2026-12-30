@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>PWA lab</title>
+<script>
+const v=/^[1-5]$/.test(new URLSearchParams(location.search).get('v'))?new URLSearchParams(location.search).get('v'):'1';
+const l=document.createElement('link');l.rel='manifest';l.href='m'+v+'.json';document.head.append(l);
+let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;log('Siap: dialog install bisa dibuka.')});
+addEventListener('appinstalled',()=>log('Terpasang. Hapus lagi setelah tes.'));
+const q=[];let log=s=>q.push(s);
+</script>
+<style>body{font:16px system-ui;max-width:680px;margin:1.5rem auto;padding:0 1rem}a,button{font:inherit;display:block;padding:.7rem 1rem;margin:.4rem 0}a.on{font-weight:700}pre{background:#f3f3f3;color:#111;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>PWA lab</h1>
+<p>Halaman uji riset. Tidak ada data yang dikirim ke server. Buka dialognya, screenshot, lalu <b>batalkan</b>.</p>
+<p>Domain halaman ini: <b id="h"></b></p>
+<nav>
+<a href="?v=1">1. Kontrol: nama pendek</a>
+<a href="?v=2">2. Nama berisi URL panjang</a>
+<a href="?v=3">3. Nama sangat panjang</a>
+<a href="?v=4">4. Nama dengan baris baru</a>
+<a href="?v=5">5. Nama dengan karakter RTL</a>
+</nav>
+<button id="go">Buka dialog install</button>
+<pre id="out"></pre>
+<script>
+const out=document.getElementById('out');log=s=>{out.textContent+=s+'\n\n'};
+document.getElementById('h').textContent=location.hostname;
+document.querySelector('a[href="?v='+v+'"]').className='on';
+log(navigator.userAgent);log('Tes aktif: '+v+'\nnavigator.install: '+(typeof navigator.install));q.forEach(s=>log(s));
+fetch('m'+v+'.json').then(r=>r.json()).then(m=>log('Nama di manifest:\n'+JSON.stringify(m.name)));
+document.getElementById('go').onclick=async()=>{
+  if(!ev){log('Belum siap. Tunggu beberapa detik, atau pakai menu ⋮ > Tambahkan ke layar utama / Instal aplikasi.');return}
+  const e=ev;ev=null;await e.prompt();log('Pilihan: '+(await e.userChoice).outcome+'. Muat ulang halaman untuk tes lagi.');
+};
+</script></html>
