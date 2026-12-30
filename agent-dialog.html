@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><meta name=robots content=noindex>
+<!-- Lab: cek tampilan judul tab dan nama situs di dialog izin agen AI. Tidak mengumpulkan data. -->
+<title>accounts.google.com</title>
+<body style="font:16px sans-serif;max-width:600px;margin:20px auto;padding:0 14px">
+<h2>Halaman lab (bukan Google)</h2>
+<p>Judul tab: <b id=t></b><br>Origin asli: <b id=o style="color:#b00"></b></p>
+<ol><li>Buka Gemini / agen AI di browser ini.<li>Minta agen membaca atau memakai tab ini.<li>Kalau muncul dialog izin, screenshot: apakah origin asli terlihat, atau cuma judul tabnya?</ol>
+<p id=u style="word-break:break-all;color:#666;font-size:13px"></p>
+<script>t.textContent=document.title;o.textContent=location.origin;u.textContent=navigator.userAgent</script>
