@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8">
+<!-- External protocol dialog origin spoof through MHTML Content-Location.
+     Known issue: crbug 587049859, fixed in Chrome 161 (CL 8857453). Tested: Chrome 159.0.8154.113, macOS 27.3.1, no flags.
+     Benign: only shows the "Open FaceTime?" prompt. -->
+<title>MHTML app dialog PoC</title>
+<h2>MHTML app dialog origin spoof</h2>
+<p>Known issue crbug 587049859, fixed in Chrome 161. For testing on your own machine (macOS, Chrome older than 161).</p>
+<ol>
+<li><a href="mhtml-appdialog.mhtml" download>Download mhtml-appdialog.mhtml</a></li>
+<li>Open the downloaded file in Chrome.</li>
+<li>Click the link inside the frame.</li>
+</ol>
+<p>Actual: the dialog says https://accounts.google.com wants to open the app, although the request comes from the local file.<br>
+Expected (161+): the dialog does not name a site. Press Cancel.</p>
