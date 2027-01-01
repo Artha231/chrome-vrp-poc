@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<button id=a>1. Check API</button> <button id=b>2. Billing + navigate</button><pre id=log></pre>
+<script>
+// Lab only: run inside your own TWA with a Play license tester and a test SKU.
+const q = new URLSearchParams(location.search);
+const sku = q.get("sku") || "test_sku", delay = +(q.get("delay") || 300), play = "https://play.google.com/billing";
+const say = s => log.textContent += s + "\n";
+a.onclick = async () => {
+  say("api=" + ("getDigitalGoodsService" in window));
+  try { const s = await getDigitalGoodsService(play); say(JSON.stringify(await s.getDetails([sku]))); }
+  catch (e) { say(e.name + ": " + e.message); }
+};
+b.onclick = () => {
+  const r = new PaymentRequest([{supportedMethods: play, data: {sku}}],
+    {total: {label: "Test", amount: {currency: "USD", value: "0"}}});
+  r.show().then(x => { say("response"); x.complete("fail"); }, e => say(e.name + ": " + e.message));
+  if (q.get("nav") != "0") setTimeout(() => location = "https://example.com/", delay);
+};
+</script>
