@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<body><script>
+// Lab only. Top page = TWA origin, iframe = third party (other host via ?frame=).
+const play = "https://play.google.com/billing", q = new URLSearchParams(location.search);
+if (q.has("child")) {
+  document.body.innerHTML = "<button id=b>Third-party button</button><pre id=log></pre>";
+  const say = s => log.textContent += s + "\n";
+  b.onclick = async () => {
+    try { await getDigitalGoodsService(play); say("DG: ok"); } catch (e) { say("DG: " + e.name + " " + e.message); }
+    try {
+      const r = new PaymentRequest([{supportedMethods: play, data: {sku: q.get("sku") || "test_sku"}}],
+        {total: {label: "Test", amount: {currency: "USD", value: "0"}}});
+      const x = await r.show(); say("PR: sheet completed"); x.complete("fail");
+    } catch (e) { say("PR: " + e.name + " " + e.message); }
+  };
+} else {
+  const src = (q.get("frame") || (location.hostname == "localhost" ? "http://127.0.0.1:8004/iframe.html"
+    : "https://raw.githack.com/Artha231/chrome-vrp-poc/main/billing-iframe.html")) + "?child";
+  for (const allow of ["payment", ""]) {
+    const f = document.createElement("iframe");
+    f.allow = allow; f.src = src; f.style = "width:95%;height:160px";
+    document.body.append(allow ? "allow=payment" : "no allow (control)", f);
+  }
+}
+</script>
