@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uji TTS background</title>
+<style>
+body{font:16px system-ui;background:#121212;color:#e0e0e0;padding:14px;margin:0}
+h2{font-size:18px;color:#4fc3f7;margin:0 0 10px}
+#st{position:sticky;top:0;background:#263238;border:2px solid #4fc3f7;border-radius:8px;padding:12px;margin-bottom:12px;font-weight:bold}
+button{display:block;width:100%;min-height:54px;background:#0288d1;color:#fff;border:0;padding:12px;border-radius:8px;font-size:16px;margin:0 0 10px;text-align:left;cursor:pointer;touch-action:manipulation}
+button:active{background:#01579b}button.on{background:#2e7d32}#stop{background:#b71c1c}
+#log{white-space:pre-wrap;font:12px monospace;background:#1e1e1e;padding:10px;border-radius:8px}
+</style></head><body>
+<h2>Uji TTS background</h2>
+<div id="st">JavaScript belum jalan. Buka halaman ini di browser, bukan di pratinjau file.</div>
+<button id="b0" onclick="go(0)">0. Nada biasa (pembanding)</button>
+<button id="b1" onclick="go(1)">1. TTS hitung 1-60, satu per satu</button>
+<button id="b2" onclick="go(2)">2. TTS satu teks panjang</button>
+<button id="b3" onclick="go(3)">3. TTS mulai 5 detik lagi, langsung tekan Home</button>
+<button id="stop" onclick="halt()">BERHENTI</button>
+<div>Angka yang mulai dibaca saat halaman tersembunyi: <b id="hid">0</b></div><br>
+<div id="log"></div>
+<script>
+var t0 = Date.now(), hid = 0, ctx = null, run = 0;
+function el(i) { return document.getElementById(i); }
+function log(x) { el('log').textContent = ((Date.now() - t0) / 1000).toFixed(1) + ' dtk [' + document.visibilityState + '] ' + x + '\n' + el('log').textContent; }
+function st(x) { el('st').textContent = x; log(x); }
+window.onerror = function (m) { st('ERROR: ' + m); };
+function halt() { run++; if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx) { ctx.close(); ctx = null; } mark(-1); st('Berhenti'); }
+function mark(n) { for (var i = 0; i < 4; i++) el('b' + i).className = i == n ? 'on' : ''; }
+function say(text, name, count) {
+  var u = new SpeechSynthesisUtterance(text), r = run, v = speechSynthesis.getVoices().find(function (v) { return /^(id|in)\b/i.test(v.lang); });
+  if (v) { u.voice = v; u.lang = v.lang; }
+  u.onstart = function () { st(name + ' BERBUNYI'); if (count && document.hidden) el('hid').textContent = ++hid; };
+  u.onend = function () { if (!count) st(name + ' selesai'); };
+  u.onerror = function (e) { if (r == run) st(name + ' GAGAL: ' + e.error); };
+  speechSynthesis.speak(u);
+}
+function go(n) {
+  var busy = window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending);
+  halt(); mark(n); st('Tombol ' + n + ' ditekan');
+  if (n == 0) { ctx = new (window.AudioContext || window.webkitAudioContext)(); var o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0.2; o.frequency.value = 330; o.connect(g); g.connect(ctx.destination); o.start(); ctx.onstatechange = function () { if (ctx) log('nada: ' + ctx.state); }; st('Nada aktif, tekan Home'); return; }
+  if (!window.speechSynthesis) { st('Browser ini tidak punya TTS untuk situs'); return; }
+  var all = []; for (var i = 1; i <= 60; i++) all.push(i);
+  var r = run, start = function () { if (r != run) return; if (n == 1) all.forEach(function (k) { say(String(k), 'angka ' + k, true); }); else say(all.join(', '), n == 2 ? 'Teks panjang' : 'TTS terlambat'); };
+  if (n == 3) { st('Mulai 5 detik lagi. Tekan Home SEKARANG'); setTimeout(start, 5000); } else if (busy) setTimeout(start, 250); else start();
+}
+['visibilitychange', 'freeze', 'resume'].forEach(function (n) { document.addEventListener(n, function () { log(n); }); });
+st(window.speechSynthesis ? 'Siap. Tekan salah satu tombol' : 'Browser ini tidak punya TTS untuk situs');
+</script></body></html>
