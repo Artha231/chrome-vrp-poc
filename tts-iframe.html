@@ -56,7 +56,11 @@ function play(n) {
   setTimeout(function () { if (r == run) speak(text, function () { state('TTS BERBUNYI'); }, function (e) { if (r == run) state('TTS GAGAL: ' + e); }); }, n == 2 ? 5000 : 250);
 }
 var auto = document.getElementById('auto');
-if (window.speechSynthesis) speak('tes', function () { auto.textContent = 'LOLOS'; send('TTS LOLOS tanpa sentuhan'); }, function (e) { auto.textContent = 'DIBLOKIR (' + e + ')'; });
+if (window.speechSynthesis) for (var k = 0; k < 15; k++) (function (from, r) {
+  var part = Array.from({ length: 20 }, function (_, i) { return from + i; }).join(', ');
+  speak(part, function () { auto.textContent = 'LOLOS, angka ' + from + '-' + (from + 19); send('TTS otomatis LOLOS, mulai angka ' + from); },
+    function (e) { if (r == run) auto.textContent = 'DIBLOKIR (' + e + ')'; });
+})(k * 20 + 1, run);
 else auto.textContent = 'TTS tidak tersedia';
 <\/script></body></html>`;
 

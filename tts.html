@@ -31,7 +31,7 @@ function say(text, name, count) {
   if (v) { u.voice = v; u.lang = v.lang; }
   u.onstart = function () { st(name + ' BERBUNYI'); if (count && document.hidden) el('hid').textContent = ++hid; };
   u.onend = function () { if (!count) st(name + ' selesai'); };
-  u.onerror = function (e) { if (r == run) st(name + ' GAGAL: ' + e.error); };
+  u.onerror = function (e) { if (r != run) return; run++; speechSynthesis.cancel(); st(name + ' GAGAL: ' + e.error); };
   speechSynthesis.speak(u);
 }
 function go(n) {
@@ -44,5 +44,6 @@ function go(n) {
   if (n == 3) { st('Mulai 5 detik lagi. Tekan Home SEKARANG'); setTimeout(start, 5000); } else if (busy) setTimeout(start, 250); else start();
 }
 ['visibilitychange', 'freeze', 'resume'].forEach(function (n) { document.addEventListener(n, function () { log(n); }); });
-st(window.speechSynthesis ? 'Siap. Tekan salah satu tombol' : 'Browser ini tidak punya TTS untuk situs');
+if (window.speechSynthesis) { st('TTS otomatis diminta, tanpa klik'); for (var k = 1, r0 = run; k <= 300 && run == r0; k++) say(String(k), 'Otomatis, angka ' + k, true); }
+else st('Browser ini tidak punya TTS untuk situs');
 </script></body></html>
