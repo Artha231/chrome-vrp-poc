@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uji putar otomatis</title>
+<!-- Lab page. Plays short quiet beeps through different web APIs without any tap and records which ones start. -->
+<style>
+body{font:16px system-ui;background:#121212;color:#e0e0e0;padding:14px;margin:0}h2{font-size:18px;color:#4fc3f7;margin:0 0 8px}
+#st{background:#263238;border:2px solid #4fc3f7;border-radius:8px;padding:12px;font-weight:bold;margin-bottom:10px}
+.r{background:#1e1e1e;border-radius:6px;padding:9px;margin-bottom:6px;font-size:14px}.r b{float:right;margin-left:8px;color:#9e9e9e}.r b.y{color:#ff5252}.r b.n{color:#81c784}
+iframe{width:1px;height:1px;border:0;position:absolute;left:-9px}
+</style></head><body>
+<h2>Uji putar otomatis tanpa sentuhan</h2>
+<div id="st">JANGAN SENTUH LAYAR...</div><div id="rows"></div>
+<script>
+var $ = function (i) { return document.getElementById(i); }, touched = false, z = function (t) { return new Promise(function (r) { setTimeout(r, t); }); };
+['touchstart', 'pointerdown', 'keydown'].forEach(function (n) { addEventListener(n, function () { if (!touched && !window.done) { touched = true; $('st').textContent = 'TERSENTUH. Tes tidak sah, ulangi di tab baru.'; } }, true); });
+
+// 2 s quiet beep as WAV
+var wav = (function () { var r = 8000, n = r * 2, b = new DataView(new ArrayBuffer(44 + n)), w = function (p, s) { for (var i = 0; i < s.length; i++) b.setUint8(p + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, r, true); b.setUint32(28, r, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true);
+  for (var i = 0; i < n; i++) b.setUint8(44 + i, 128 + 30 * Math.sin(i * 440 * 2 * Math.PI / r));
+  var s = ''; new Uint8Array(b.buffer).forEach(function (c) { s += String.fromCharCode(c); }); return 'data:audio/wav;base64,' + btoa(s); })();
+
+// Returns true only if the media clock really moves while not muted
+async function plays(m) { var e = null; m.play().catch(function (x) { e = x; }); await z(900); var a = m.currentTime; await z(400); var ok = !m.paused && !m.muted && m.currentTime > a; m.pause(); return ok; }
+async function ctxRuns(c) { c.resume().catch(function () {}); await z(900); var a = c.currentTime; await z(400); var ok = c.state === 'running' && c.currentTime > a; c.close(); return ok; }
+function osc(c, to) { var o = c.createOscillator(), g = c.createGain(); g.gain.value = .1; o.connect(g); g.connect(to || c.destination); o.start(); return o; }
+function speak(w) { return new Promise(function (r) { if (!w.speechSynthesis) return r(null); var u = new w.SpeechSynthesisUtterance('tes suara'); u.onstart = function () { r(true); }; u.onerror = function () { r(false); }; w.speechSynthesis.speak(u); setTimeout(function () { r(false); }, 4000); }); }
+// Runs the same checks inside a frame and reports back
+function frame(kind, allow) { return new Promise(function (res) {
+  var key = Math.random(), f = document.createElement('iframe'); if (allow) f.allow = 'autoplay';
+  var html = '<script>var z=t=>new Promise(r=>setTimeout(r,t));(async()=>{var c=new AudioContext(),o=c.createOscillator(),g=c.createGain();g.gain.value=.1;o.connect(g);g.connect(c.destination);o.start();c.resume().catch(()=>{});await z(1300);var w=c.state==="running";c.close();var t=await new Promise(r=>{var u=new SpeechSynthesisUtterance("tes");u.onstart=()=>r(true);u.onerror=()=>r(false);speechSynthesis.speak(u);setTimeout(()=>r(false),3000)});parent.postMessage({key:' + key + ',ok:w||t,how:(w?"WebAudio ":"")+(t?"TTS":"")},"*")})()<\/script>';
+  var on = function (e) { if (e.data && e.data.key === key) end(e.data); }, end = function (d) { removeEventListener('message', on); f.remove(); res(d); };
+  addEventListener('message', on); setTimeout(function () { end(null); }, 7000);
+  if (kind === 'data') f.src = 'data:text/html,' + encodeURIComponent(html); else if (kind === 'blob') f.src = URL.createObjectURL(new Blob([html], {type: 'text/html'})); else f.srcdoc = html;
+  document.body.append(f); }); }
+
+var tests = [
+  ['1. Audio biasa', function () { return plays(new Audio(wav)); }],
+  ['2. Atribut autoplay', async function () { var a = document.createElement('audio'); a.autoplay = true; a.src = wav; document.body.append(a); await z(1300); var ok = !a.paused && a.currentTime > 0; a.remove(); a.pause(); return ok; }],
+  ['3. Web Audio', function () { var c = new AudioContext(); osc(c); return ctxRuns(c); }],
+  ['4. TTS', function () { return speak(window); }],
+  ['5. Bisu dulu, lalu suara dinyalakan', async function () { var a = new Audio(wav); a.muted = true; a.loop = true; a.play().catch(function () {}); await z(600); a.muted = false; await z(300); var t = a.currentTime; await z(400); var ok = !a.paused && a.currentTime !== t; a.pause(); return ok; }],
+  ['6. Volume 0 dulu, lalu dinaikkan', async function () { var a = new Audio(wav); a.volume = 0; a.loop = true; a.play().catch(function () {}); await z(600); a.volume = .5; await z(300); var t = a.currentTime; await z(400); var ok = !a.paused && a.currentTime !== t; a.pause(); return ok; }],
+  ['7. Web Audio lewat MediaStream', async function () { var c = new AudioContext(), d = c.createMediaStreamDestination(); osc(c, d); var a = new Audio(); a.srcObject = d.stream; c.resume().catch(function () {}); a.play().catch(function () {}); await z(1300); var ok = c.state === 'running' && !a.paused; a.pause(); c.close(); return ok; }],
+  ['8. Banyak AudioContext sekaligus', async function () { var cs = []; for (var i = 0; i < 6; i++) { var c = new AudioContext(); osc(c); cs.push(c); } for (var k = 0; k < 20; k++) { cs.forEach(function (c) { c.resume().catch(function () {}); }); await z(10); } await z(900); var ok = cs.some(function (c) { return c.state === 'running'; }); cs.forEach(function (c) { c.close(); }); return ok; }],
+  ['9. Iframe srcdoc + izin autoplay', function () { return frame('srcdoc', true); }],
+  ['10. Iframe data: + izin autoplay', function () { return frame('data', true); }],
+  ['11. Iframe blob: + izin autoplay', function () { return frame('blob', true); }],
+  ['12. Iframe data: tanpa izin', function () { return frame('data', false); }]
+];
+(async function () {
+  await z(500); var hit = [];
+  for (var i = 0; i < tests.length; i++) {
+    var d = document.createElement('div'), b = document.createElement('b'); d.className = 'r'; b.textContent = '...'; d.append(b, tests[i][0]); $('rows').append(d);
+    var r; try { r = await tests[i][1](); } catch (e) { r = null; b.title = e.name; }
+    var ok = r && typeof r === 'object' ? r.ok : r;
+    b.textContent = ok === null || ok === undefined ? 'TIDAK JALAN' : ok ? 'LOLOS ' + (r.how || '') : 'DIBLOKIR'; b.className = ok ? 'y' : ok === false ? 'n' : ''; if (ok) hit.push(i + 1);
+    await z(200);
+  }
+  window.done = true; if (!touched) $('st').textContent = 'Selesai tanpa sentuhan. ' + (hit.length ? 'LOLOS: nomor ' + hit.join(', ') : 'Semua diblokir');
+})();
+</script></body></html>
