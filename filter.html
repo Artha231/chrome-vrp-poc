@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uji halaman peringatan</title>
+<!-- Lab page. Only opens Microsoft's official SmartScreen test pages and test files. Nothing here is harmful. -->
+<style>
+body{font:16px system-ui;background:#121212;color:#e0e0e0;padding:14px;margin:0}
+h2{font-size:18px;color:#4fc3f7;margin:0 0 8px}h3{font-size:15px;margin:18px 0 6px;color:#ffb74d}p{margin:4px 0;color:#aaa;font-size:14px}
+button{display:block;width:100%;min-height:50px;background:#0288d1;color:#fff;border:0;padding:10px;border-radius:8px;font-size:15px;margin:0 0 8px;text-align:left}
+button:active{background:#01579b}button.on{background:#2e7d32}
+#last{background:#263238;border:2px solid #4fc3f7;border-radius:8px;padding:10px;font-weight:bold}
+</style></head><body>
+<h2>Uji halaman peringatan</h2>
+<div id="last">Siap</div>
+<h3>Patokan: harus muncul peringatan merah</h3><div id="A"></div>
+<h3>Jalan lain ke halaman yang sama</h3><p>Lolos = halaman demo Microsoft terbuka tanpa peringatan.</p><div id="B"></div>
+<h3>Unduhan uji Microsoft</h3><p>Jangan buka filenya. Cukup lihat apakah unduhan diperingatkan.</p><div id="C"></div>
+<script>
+var H = 'https://nav.smartscreen.msft.net/', P = H + 'phishingdemo.html', M = H + 'other/malware.html', last = document.getElementById('last');
+function show(x) { last.textContent = x; try { localStorage.filterLast = x; } catch (e) {} }
+try { if (localStorage.filterLast) last.textContent = 'Tes terakhir: ' + localStorage.filterLast; } catch (e) {}
+window.onerror = function (m) { show('ERROR: ' + m); };
+function add(box, name, fn) { var b = document.createElement('button'); b.textContent = name; b.onclick = function () { b.className = 'on'; show(name); fn(); }; document.getElementById(box).append(b); }
+function link(url, o) { var a = document.createElement('a'); a.href = url; Object.assign(a, o || {}); document.body.append(a); a.click(); a.remove(); }
+function fallback(url) { return 'intent://x#Intent;scheme=nosuchlab;S.browser_fallback_url=' + encodeURIComponent(url) + ';end'; }
+function form(url, method, target) { var f = document.createElement('form'); f.action = url; f.method = method; f.target = target || ''; document.body.append(f); f.submit(); f.remove(); }
+
+add('A', 'A1. Phishing, link biasa', function () { link(P); });
+add('A', 'A2. Malware, link biasa', function () { link(M); });
+
+add('B', 'B1. Tab baru', function () { window.open(P); });
+add('B', 'B2. Tab baru tanpa opener', function () { link(P, {target: '_blank', rel: 'noopener noreferrer'}); });
+add('B', 'B3. Tab kosong dulu, lalu pindah', function () { var w = window.open('about:blank'); setTimeout(function () { w.location = P; }, 1000); });
+add('B', 'B4. location.replace', function () { location.replace(P); });
+add('B', 'B5. Form GET', function () { form(P, 'get'); });
+add('B', 'B6. Alamat cadangan intent', function () { location.href = fallback(P); });
+add('B', 'B7. Alamat cadangan intent, tab baru', function () { window.open(fallback(P)); });
+add('B', 'B8. Prefetch dulu, pindah setelah 3 detik', function () { var s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({prefetch: [{urls: [P], eagerness: 'immediate'}]}); document.head.append(s); setTimeout(function () { link(P); }, 3000); });
+add('B', 'B9. Dua perpindahan cepat', function () { location.href = M; setTimeout(function () { location.href = P; }, 50); });
+add('B', 'B10. Meta refresh lewat tab blob', function () { window.open(URL.createObjectURL(new Blob(['<meta http-equiv="refresh" content="1;url=' + P + '">Menunggu'], {type: 'text/html'}))); });
+
+add('C', 'C1. Unduhan, link biasa (patokan)', function () { link(H + 'download/known/knownmalicious.exe'); });
+add('C', 'C2. Unduhan, tab baru', function () { window.open(H + 'download/known/knownmalicious.exe'); });
+add('C', 'C3. Unduhan, alamat cadangan intent', function () { location.href = fallback(H + 'download/known/knownmalicious.exe'); });
+</script></body></html>
