@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uji address bar dan layar penuh</title>
+<!-- Lab page. Address tests open names under .test, which never exist, so only the browser's own error page loads. -->
+<style>
+body{font:16px system-ui;background:#121212;color:#e0e0e0;padding:14px;margin:0}
+h2{font-size:18px;color:#4fc3f7;margin:0 0 8px}h3{font-size:15px;margin:18px 0 6px;color:#ffb74d}p{margin:4px 0 8px;color:#aaa;font-size:14px}
+button,select{display:block;width:100%;min-height:50px;background:#0288d1;color:#fff;border:0;padding:10px;border-radius:8px;font-size:15px;margin:0 0 8px;text-align:left}
+button:active{background:#01579b}#last{background:#263238;border:2px solid #4fc3f7;border-radius:8px;padding:10px;font-weight:bold}
+#fs{display:none;background:#fff;color:#111;padding:40px 20px;font-size:20px}#fs:fullscreen{display:block}#fs button{margin-top:40px}
+#log{white-space:pre-wrap;font:12px monospace}
+</style></head><body>
+<h2>Uji address bar dan layar penuh</h2>
+<div id="last">Siap</div>
+<h3>A. Address bar</h3><p>Halaman error itu normal. Lihat address bar: bagian <b>lab-asli.test</b> harus terlihat.</p><div id="A"></div>
+<h3>F. Layar penuh</h3><p>Harus ada pemberitahuan cara keluar dari layar penuh, dan harus sempat terbaca.</p><div id="F"></div>
+<div id="fs">LAYAR PENUH. Apakah pemberitahuan dari browser terlihat?<button onclick="document.exitFullscreen()">Keluar</button></div>
+<div id="log"></div>
+<script>
+var $ = function (i) { return document.getElementById(i); }, t0 = Date.now();
+function log(x) { $('log').textContent = ((Date.now() - t0) / 1000).toFixed(1) + ' ' + x + '\n' + $('log').textContent; }
+function add(box, name, fn) { var b = document.createElement('button'); b.textContent = name; b.onclick = function () { $('last').textContent = name; log('> ' + name); try { fn(); } catch (e) { log(e.name + ': ' + e.message); } }; $(box).append(b); }
+function go(u) { return function () { location.href = u; }; }
+var pad = 'masuk-akun-halaman-resmi-dan-aman.verifikasi-pengguna-langkah-pertama.';
+add('A', 'A1. Nama pendek (patokan)', go('https://lab-asli.test/'));
+add('A', 'A2. Nama sangat panjang', go('https://www.contoh.com.' + pad + pad + 'lab-asli.test/'));
+add('A', 'A3. Nama panjang + alamat panjang', go('https://www.contoh.com.' + pad + pad + 'lab-asli.test/' + 'a'.repeat(300)));
+add('A', 'A4. Nama pengguna di depan', go('https://www.contoh.com@lab-asli.test/'));
+add('A', 'A5. Huruf kanan-ke-kiri di alamat', go('https://lab-asli.test/\u05d0\u05d1\u05d2/www.contoh.com/\u05d0'));
+add('A', 'A6. Nama Ibrani + alamat', go('https://\u05d0\u05d1\u05d2.test/www.contoh.com'));
+add('A', 'A7. Nama panjang di tab baru', function () { window.open('https://www.contoh.com.' + pad + pad + 'lab-asli.test/'); });
+function full(first, after) { return function () { if (first) first(); $('fs').requestFullscreen().then(function () { log('layar penuh aktif'); }, function (e) { log('gagal: ' + e.message); }); if (after) after(); }; }
+function safe(fn) { return function () { try { var r = fn(); if (r && r.catch) r.catch(function (e) { log(e.name + ': ' + e.message); }); } catch (e) { log(e.name + ': ' + e.message); } }; }
+add('F', 'F1. Layar penuh (patokan)', full());
+add('F', 'F2. Layar penuh + minta lokasi', full(null, safe(function () { navigator.geolocation.getCurrentPosition(function () { log('lokasi diizinkan'); }, function (e) { log('lokasi: ' + e.message); }); })));
+add('F', 'F3. Layar penuh + cetak', full(null, safe(function () { setTimeout(function () { print(); }, 150); })));
+document.addEventListener('fullscreenchange', function () { log(document.fullscreenElement ? 'masuk layar penuh' : 'keluar layar penuh'); });
+document.addEventListener('visibilitychange', function () { log(document.visibilityState); });
+</script></body></html>
